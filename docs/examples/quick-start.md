@@ -66,7 +66,7 @@ Similarly, on the second cluster, you can observe the pods in execution:
 kubectl get pods -A --kubeconfig "$KUBECONFIG_MILAN"
 ```
 
-If the above commands return each an output similar to the following, your clusters are up and ready.
+If the above commands return each an output similar to the following, your clusters are up and ready (if you use k3d the pods will differ a little).
 
 ```text
 NAMESPACE            NAME                                         READY   STATUS    RESTARTS   AGE
