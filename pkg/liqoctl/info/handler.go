@@ -22,6 +22,7 @@ import (
 	"slices"
 
 	liqov1beta1 "github.com/liqotech/liqo/apis/core/v1beta1"
+	offloading "github.com/liqotech/liqo/apis/offloading/v1beta1"
 	"github.com/liqotech/liqo/pkg/liqoctl/factory"
 )
 
@@ -98,6 +99,16 @@ func (o *Options) RunInfo(ctx context.Context, checkers []Checker) error {
 	}
 
 	return err
+}
+
+// RunOffloadInfo execute the `info offload` command.
+func (o *Options) RunOffloadInfo(ctx context.Context, offloads offloading.NamespaceOffloadingList, clusterIDs []string) error {
+	// Check whether Liqo is installed in the current cluster
+	if err := o.installationCheck(ctx); err != nil {
+		return err
+	}
+
+
 }
 
 // RunPeerInfo execute the `info peer` command.

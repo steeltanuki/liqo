@@ -21,6 +21,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	offloading "github.com/liqotech/liqo/apis/offloading/v1beta1" 
 	"github.com/liqotech/liqo/pkg/liqoctl/completion"
 	"github.com/liqotech/liqo/pkg/liqoctl/factory"
 	"github.com/liqotech/liqo/pkg/liqoctl/info"
@@ -37,7 +38,7 @@ const liqoctlInfoLongHelp = `Show info about the current Liqo instance.
 
 Liqoctl provides a set of commands to verify the status of the Liqo control
 plane, its configuration, as well as the characteristics of the currently
-active peerings, and reports the outcome in human-readable or
+active peerings and offloaded namespaces, and reports the outcome in human-readable or
 machine-readable format (either JSON or YAML).
 Additionally, via '--get', it allows to retrieve each single field of the reports
 using a query in dot notation (e.g. '--get field.subfield')
@@ -60,7 +61,7 @@ const liqoctlInfoPeerLongHelp = `Show additional info about peered clusters.
 
 Liqoctl provides a set of commands to verify the status of the Liqo control
 plane, its configuration, as well as the characteristics of the currently
-active peerings, and reports the outcome in human-readable or
+active peerings and offloaded namespaces, and reports the outcome in human-readable or
 machine-readable format (either JSON or YAML).
 Additionally, via '--get', it allows to retrieve each single field of the reports
 using a query in dot notation (e.g. '--get field.subfield')
@@ -84,6 +85,29 @@ when a single cluster is specified, the cluster ID at the beginning of the query
   $ {{ .Executable }} info peer cluster1 --get network.cidr
 `
 
+const liqoctlInfoOffloadLongHelp = `Show additional info about offloaded namespaces.
+
+Liqoctl provides a set of commands to verify the status of the Liqo control
+plane, its configuration, as well as the characteristics of the currently
+active peerings and offloaded namespaces, and reports the outcome in human-readable or
+machine-readable format (either JSON or YAML).
+Additionally, via '--get', it allows to retrieve each single field of the reports
+using a query in dot notation (e.g. '--get field.subfield')
+
+This command shows additional information about the offloaded namespaces.
+
+Examples:
+  $ {{ .Executable }} info offload
+or
+  $ {{ .Executable }} info offload cluster1
+or
+  $ {{ .Executable }} info offload cluster1 cluster2
+show the output in YAML format
+  $ {{ .Executable }} info offload -o yaml
+get a specific field
+  $ {{ .Executable }} info offload cluster1 cluster2 --get <TODO>
+`
+
 func infoPreRun(options *info.Options) {
 	// When the output is redirected to a file is desiderable that errors ends in the stderr output.
 	options.Printer.Error.Writer = os.Stderr
@@ -96,6 +120,26 @@ func infoPreRun(options *info.Options) {
 		options.Verbose = true
 	}
 }
+
+func newOffloadInfoCommand(ctx context.Context, f *factory.Factory, options *info.Options) *cobra.Command {
+	cmd := &cobra.Command{
+		Use:               "offload",
+		Short:             "Show additional info about offloaded namespaces",
+		Long:              liqoctlInfoOffloadLongHelp,
+		ValidArgsFunction: completion.ClusterIDs(ctx, f, completion.NoLimit),
+
+		PreRun: func(_ *cobra.Command, _ []string) {
+			infoPreRun(options)
+		},
+
+		Run: func(_ *cobra.Command, clusterIds []string) {
+			offloads := offloading.NamespaceOffloadingList{}
+			output.ExitOnErr(options.RunOffloadInfo(ctx, offloads, clusterIds))
+		},
+	}
+
+	return cmd
+}	
 
 func newPeerInfoCommand(ctx context.Context, f *factory.Factory, options *info.Options) *cobra.Command {
 	cmd := &cobra.Command{
